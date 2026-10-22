@@ -26,8 +26,8 @@ This portfolio website serves as a personal space to highlight my achievements, 
 **Backend / admin panel**
 - ▲ **Vercel Serverless Functions** (`api/`) - REST endpoints for all content and admin auth.
 - 🐘 **Postgres on Neon** (`@neondatabase/serverless`) - Persistent storage for every content section.
-- 🔐 Session cookie auth (JWT, httpOnly) for the `/admin` panel - see `BACKEND_SETUP.md`.
-- 📨 **Resend** - Sends the "Get In Touch" contact form via `api/contact.ts` - see `BACKEND_SETUP.md`.
+- 🔐 Session cookie auth (JWT, httpOnly) for the `/admin` panel - see `docs/BACKEND_SETUP.md`.
+- 📨 **Resend** - Sends the "Get In Touch" contact form via `api/contact.ts` - see `docs/BACKEND_SETUP.md`.
 
 ## ✨ Features
 
@@ -83,7 +83,7 @@ flowchart TB
 4. **Auth** — `api/admin/[action].ts` handles `login`/`logout`/`session`. On login it verifies credentials against the `admin` table (bcrypt) and sets an httpOnly, `SameSite=strict` JWT cookie (`api/_lib/auth.ts`). Every admin write handler calls `requireAuth`, which is the real security boundary — the client-side `AuthContext`/`ProtectedRoute` only control what the UI shows.
 5. **Database** — all functions share one Neon Postgres client (`api/_lib/db.ts`, via `@neondatabase/serverless`), reading `DATABASE_URL`/`POSTGRES_URL`. Schema lives in `db/schema.sql`; `db/seed.mjs` creates tables and seeds them from `src/data/mockData.ts`.
 6. **Image uploads** — the admin panel requests a client upload token from `api/upload.ts`, which authenticates the admin then calls `@vercel/blob/client`'s `handleUpload`; the browser uploads the file directly to Vercel Blob and stores the returned URL on the relevant record.
-7. **Contact form** — the public "Get In Touch" form posts to `api/contact.ts`, which sends the message through Resend to the configured inbox (`CONTACT_TO_EMAIL`/`ADMIN_EMAIL`). No client-side email keys are involved — see `BACKEND_SETUP.md`.
+7. **Contact form** — the public "Get In Touch" form posts to `api/contact.ts`, which sends the message through Resend to the configured inbox (`CONTACT_TO_EMAIL`/`ADMIN_EMAIL`). No client-side email keys are involved — see `docs/BACKEND_SETUP.md`.
 
 ## 📁 Project Structure
 
@@ -123,10 +123,19 @@ npm install
 npm run dev
 ```
 
-`npm run dev` serves the frontend only — it can't run the `/api` routes
-(Vite doesn't execute them as serverless functions). To exercise the admin
-panel and backend locally, follow **`BACKEND_SETUP.md`** to connect a Neon
-database and run `npx vercel dev` instead.
+Then open http://localhost:8080. The pages render, but content sections and the
+contact form call `/api`, which `npm run dev` can't run (Vite doesn't execute
+them as serverless functions).
+
+To exercise the API, admin panel and contact form locally:
+
+1. Follow **`docs/BACKEND_SETUP.md`** to connect a Neon database, set the admin
+   and Resend environment variables, and seed the tables with `npm run db:seed`.
+2. Run `npx vercel dev` instead of `npm run dev`, then visit `/admin/login` to
+   sign in and edit content.
+
+Other guides live in [`docs/`](docs/): deployment (`DEPLOYMENT_GUIDE.md`) and
+the admin panel (`ADMIN_PANEL_GUIDE.md`).
 
 ## 📌 Contributing
 

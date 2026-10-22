@@ -11,7 +11,7 @@ config({ path: '.env.local' });
 
 const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL;
 if (!connectionString) {
-  console.error('\nDATABASE_URL is not set. See BACKEND_SETUP.md.\n');
+  console.error('\nDATABASE_URL is not set. See docs/BACKEND_SETUP.md.\n');
   process.exit(1);
 }
 
