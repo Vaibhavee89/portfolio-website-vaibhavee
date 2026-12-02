@@ -114,6 +114,8 @@ export const About = () => {
                       <img
                         src={settings.about_image_url || aboutMe.image_url}
                         alt="Portrait of Vaibhavee"
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover object-top"
                       />
                     </div>

@@ -320,7 +320,7 @@ const SpaceBackground = () => {
       <Canvas
         camera={{ position: [0, 0, START_Z], fov: 60 }}
         dpr={[1, 1.5]}
-        gl={{ antialias: true, alpha: true }}
+        gl={{ antialias: false, alpha: true }}
       >
         <Suspense fallback={null}>
           <Scene targetZRef={targetZRef} />

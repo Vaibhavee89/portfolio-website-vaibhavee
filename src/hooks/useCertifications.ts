@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
-import * as LucideIcons from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { fetchJson } from '@/lib/queryClient';
+import { Award, type LucideIcon } from 'lucide-react';
+import { resolveIcon } from '@/lib/icons';
 
 export interface Certification {
   name: string;
@@ -22,38 +23,18 @@ interface CertificationRow {
 }
 
 export const useCertifications = () => {
-  const [certifications, setCertifications] = useState<Certification[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fetchCertifications = async () => {
-      try {
-        setLoading(true);
-        const res = await fetch('/api/certifications');
-        if (!res.ok) throw new Error('Failed to fetch certifications');
-        const rows: CertificationRow[] = await res.json();
-
-        setCertifications(
-          rows.map((cert) => ({
-            name: cert.name,
-            issuer: cert.issuer,
-            date: cert.date || '',
-            Icon: (LucideIcons as unknown as Record<string, LucideIcon>)[cert.icon_name] || LucideIcons.Award,
-            credentialUrl: cert.credential_url || undefined,
-            description: cert.description || undefined,
-          }))
-        );
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to fetch certifications');
-        console.error('Error fetching certifications:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchCertifications();
-  }, []);
-
-  return { certifications, loading, error };
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['certifications'],
+    queryFn: () => fetchJson<CertificationRow[]>('/api/certifications', 'Failed to fetch certifications'),
+    select: (rows): Certification[] =>
+      rows.map((cert) => ({
+        name: cert.name,
+        issuer: cert.issuer,
+        date: cert.date || '',
+        Icon: resolveIcon(cert.icon_name, Award),
+        credentialUrl: cert.credential_url || undefined,
+        description: cert.description || undefined,
+      })),
+  });
+  return { certifications: data ?? [], loading: isLoading, error: error ? error.message : null };
 };

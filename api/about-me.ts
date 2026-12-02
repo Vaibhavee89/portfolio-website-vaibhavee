@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { sql } from './_lib/db.js';
 import { requireAuth } from './_lib/auth.js';
+import { setPublicCache } from './_lib/cache.js';
 
 interface HighlightInput {
   id: string;
@@ -11,6 +12,7 @@ interface HighlightInput {
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === 'GET') {
+    setPublicCache(req, res);
     const aboutRows = await sql`SELECT * FROM about_me WHERE id = '1'`;
     const about = aboutRows.rows[0];
     if (!about) {

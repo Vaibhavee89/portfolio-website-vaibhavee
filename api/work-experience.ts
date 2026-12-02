@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { sql } from './_lib/db.js';
 import { requireAuth } from './_lib/auth.js';
+import { setPublicCache } from './_lib/cache.js';
 
 interface WorkExperienceInput {
   id: string;
@@ -14,6 +15,7 @@ interface WorkExperienceInput {
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === 'GET') {
+    setPublicCache(req, res);
     const { rows } = await sql`SELECT * FROM work_experience ORDER BY display_order ASC`;
     res.status(200).json(rows);
     return;

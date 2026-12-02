@@ -36,6 +36,8 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
         <img
           src={project.image}
           alt={project.title}
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover transition-transform duration-700 ease-out"
           style={{
             transform: isHovered ? 'scale(1.05)' : 'scale(1)'

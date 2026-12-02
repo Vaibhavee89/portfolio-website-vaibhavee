@@ -96,6 +96,8 @@ const EventCarousel = () => {
                             <img
                               src={event.src}
                               alt={event.alt}
+                              loading="lazy"
+                              decoding="async"
                               className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-110"
                               onError={(e) => {
                                 console.error(`Failed to load image: ${event.src}`);

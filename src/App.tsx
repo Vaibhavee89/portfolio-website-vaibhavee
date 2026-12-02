@@ -1,38 +1,57 @@
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
-import SpaceBackground from "./components/three/SpaceBackground";
-import ProtectedRoute from "./components/admin/ProtectedRoute";
-import AdminLayout from "./components/admin/AdminLayout";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
-import BlogPage from "./pages/BlogPage";
-import ProjectDetail from "./pages/ProjectDetail";
-import Login from "./pages/admin/Login";
-import Dashboard from "./pages/admin/Dashboard";
-import Projects from "./pages/admin/Projects";
-import Skills from "./pages/admin/Skills";
-import AboutMe from "./pages/admin/AboutMe";
-import ComingSoon from "./pages/admin/ComingSoon";
-import Certifications from "./pages/admin/Certifications";
-import Education from "./pages/admin/Education";
-import WorkExperience from "./pages/admin/WorkExperience";
-import SettingsPage from "./pages/admin/Settings";
 import { SiteSettingsProvider } from "./contexts/SiteSettingsContext";
-import BlogPosts from "./pages/admin/BlogPosts";
-import Events from "./pages/admin/Events";
+import { queryClient } from "./lib/queryClient";
 
-const queryClient = new QueryClient();
+const BlogPage = lazy(() => import("./pages/BlogPage"));
+const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
+const Login = lazy(() => import("./pages/admin/Login"));
+const Dashboard = lazy(() => import("./pages/admin/Dashboard"));
+const Projects = lazy(() => import("./pages/admin/Projects"));
+const Skills = lazy(() => import("./pages/admin/Skills"));
+const AboutMe = lazy(() => import("./pages/admin/AboutMe"));
+const ComingSoon = lazy(() => import("./pages/admin/ComingSoon"));
+const Certifications = lazy(() => import("./pages/admin/Certifications"));
+const Education = lazy(() => import("./pages/admin/Education"));
+const WorkExperience = lazy(() => import("./pages/admin/WorkExperience"));
+const SettingsPage = lazy(() => import("./pages/admin/Settings"));
+const BlogPosts = lazy(() => import("./pages/admin/BlogPosts"));
+const Events = lazy(() => import("./pages/admin/Events"));
+const ProtectedRoute = lazy(() => import("./components/admin/ProtectedRoute"));
+const AdminLayout = lazy(() => import("./components/admin/AdminLayout"));
+const SpaceBackground = lazy(() => import("./components/three/SpaceBackground"));
 
 // The space scene is for the public portfolio pages only — the admin
 // dashboard uses its own plain UI, so it's skipped there.
 const SiteBackground = () => {
   const { pathname } = useLocation();
-  if (pathname.startsWith("/admin")) return null;
-  return <SpaceBackground />;
+  const [ready, setReady] = useState(false);
+
+  // Defer the WebGL scene (and the three.js chunk) until the page has had a
+  // chance to paint.
+  useEffect(() => {
+    const start = () => setReady(true);
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(start, { timeout: 2000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const t = setTimeout(start, 500);
+    return () => clearTimeout(t);
+  }, []);
+
+  if (!ready || pathname.startsWith("/admin")) return null;
+  return (
+    <Suspense fallback={null}>
+      <SpaceBackground />
+    </Suspense>
+  );
 };
 
 const App = () => (
@@ -44,6 +63,7 @@ const App = () => (
         <SiteSettingsProvider>
         <BrowserRouter>
           <SiteBackground />
+          <Suspense fallback={<div className="min-h-screen" />}>
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/blog" element={<BlogPage />} />
@@ -74,6 +94,7 @@ const App = () => (
             
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </BrowserRouter>
         </SiteSettingsProvider>
       </TooltipProvider>

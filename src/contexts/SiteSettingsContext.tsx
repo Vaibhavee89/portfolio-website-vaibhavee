@@ -1,4 +1,6 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { fetchJson } from '@/lib/queryClient';
 import { DEFAULT_THEME, THEMES } from '@/lib/themes';
 
 // Values used until the API responds, or if it fails. They match the
@@ -24,23 +26,12 @@ interface SiteSettingsContextType {
 const SiteSettingsContext = createContext<SiteSettingsContextType | undefined>(undefined);
 
 export function SiteSettingsProvider({ children }: { children: React.ReactNode }) {
-  const [settings, setSettings] = useState<Record<string, string>>(DEFAULT_SETTINGS);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch('/api/settings')
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('settings unavailable'))))
-      .then((data: Record<string, string>) => {
-        if (!cancelled) setSettings({ ...DEFAULT_SETTINGS, ...data });
-      })
-      .catch((err) => {
-        // Keep the defaults; the site still renders.
-        console.error('Failed to load site settings:', err);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { data } = useQuery({
+    queryKey: ['settings'],
+    queryFn: () => fetchJson<Record<string, string>>('/api/settings', 'settings unavailable'),
+  });
+  // Keep the defaults until the API responds (or if it fails).
+  const settings = useMemo(() => ({ ...DEFAULT_SETTINGS, ...(data ?? {}) }), [data]);
 
   const activeTheme = THEMES.some((t) => t.id === settings.theme) ? settings.theme : DEFAULT_THEME;
 

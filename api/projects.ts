@@ -1,9 +1,11 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { sql } from './_lib/db.js';
 import { requireAuth } from './_lib/auth.js';
+import { setPublicCache } from './_lib/cache.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === 'GET') {
+    setPublicCache(req, res);
     const id = req.query.id as string | undefined;
     if (id) {
       const { rows } = await sql`SELECT * FROM projects WHERE id = ${id}`;

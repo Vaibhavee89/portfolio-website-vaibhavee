@@ -151,6 +151,8 @@ export const Hero = () => {
               <img
                 src={settings.hero_image_url}
                 alt="Vaibhavee Singh"
+                fetchPriority="high"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
             </div>

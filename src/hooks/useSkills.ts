@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
-import * as LucideIcons from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { fetchJson } from '@/lib/queryClient';
+import { Code, type LucideIcon } from 'lucide-react';
+import { resolveIcon } from '@/lib/icons';
 
 export interface Skill {
   name: string;
@@ -15,34 +16,14 @@ interface SkillRow {
 }
 
 export const useSkills = () => {
-  const [skills, setSkills] = useState<Skill[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fetchSkills = async () => {
-      try {
-        setLoading(true);
-        const res = await fetch('/api/skills');
-        if (!res.ok) throw new Error('Failed to fetch skills');
-        const rows: SkillRow[] = await res.json();
-
-        setSkills(
-          rows.map((row) => ({
-            name: row.name,
-            Icon: (LucideIcons as unknown as Record<string, LucideIcon>)[row.icon_name] || LucideIcons.Code,
-          }))
-        );
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to fetch skills');
-        console.error('Error fetching skills:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchSkills();
-  }, []);
-
-  return { skills, loading, error };
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['skills'],
+    queryFn: () => fetchJson<SkillRow[]>('/api/skills', 'Failed to fetch skills'),
+    select: (rows): Skill[] =>
+      rows.map((row) => ({
+        name: row.name,
+        Icon: resolveIcon(row.icon_name, Code),
+      })),
+  });
+  return { skills: data ?? [], loading: isLoading, error: error ? error.message : null };
 };

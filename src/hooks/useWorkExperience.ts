@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { fetchJson } from '@/lib/queryClient';
 
 export interface WorkItem {
   title: string;
@@ -9,28 +10,9 @@ export interface WorkItem {
 }
 
 export const useWorkExperience = () => {
-  const [workExperience, setWorkExperience] = useState<WorkItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fetchWorkExperience = async () => {
-      try {
-        setLoading(true);
-        const res = await fetch('/api/work-experience');
-        if (!res.ok) throw new Error('Failed to fetch work experience');
-        const rows: WorkItem[] = await res.json();
-        setWorkExperience(rows);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to fetch work experience');
-        console.error('Error fetching work experience:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchWorkExperience();
-  }, []);
-
-  return { workExperience, loading, error };
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['workExperience'],
+    queryFn: () => fetchJson<WorkItem[]>('/api/work-experience', 'Failed to fetch work experience'),
+  });
+  return { workExperience: data ?? [], loading: isLoading, error: error ? error.message : null };
 };

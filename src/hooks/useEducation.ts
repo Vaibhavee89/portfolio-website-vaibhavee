@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { fetchJson } from '@/lib/queryClient';
 
 export interface EducationItem {
   title: string;
@@ -7,28 +8,9 @@ export interface EducationItem {
 }
 
 export const useEducation = () => {
-  const [education, setEducation] = useState<EducationItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fetchEducation = async () => {
-      try {
-        setLoading(true);
-        const res = await fetch('/api/education');
-        if (!res.ok) throw new Error('Failed to fetch education');
-        const rows: EducationItem[] = await res.json();
-        setEducation(rows);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to fetch education');
-        console.error('Error fetching education:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchEducation();
-  }, []);
-
-  return { education, loading, error };
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['education'],
+    queryFn: () => fetchJson<EducationItem[]>('/api/education', 'Failed to fetch education'),
+  });
+  return { education: data ?? [], loading: isLoading, error: error ? error.message : null };
 };

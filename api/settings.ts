@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { sql } from './_lib/db.js';
 import { requireAuth } from './_lib/auth.js';
+import { setPublicCache } from './_lib/cache.js';
 
 // Keep in sync with src/lib/themes.ts. The server re-checks the theme id so a
 // bad value can't be saved even if someone bypasses the admin form.
@@ -21,6 +22,7 @@ type SettingKey = (typeof ALLOWED_KEYS)[number];
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === 'GET') {
+    setPublicCache(req, res);
     const { rows } = await sql`SELECT key, value FROM site_settings`;
     const settings: Record<string, string> = {};
     for (const row of rows) settings[row.key] = row.value;
